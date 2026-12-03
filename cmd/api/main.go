@@ -11,6 +11,7 @@ import (
 
 	"github.com/Levisogembo/flowforge/internal/config"
 	"github.com/Levisogembo/flowforge/internal/platform/database"
+	"github.com/Levisogembo/flowforge/internal/user"
 )
 
 func main() {
@@ -31,6 +32,10 @@ func main() {
 	}
 	defer pool.Close()
 	slog.Info("database connected")
+
+	//initialize pg repository
+	userRepo := user.NewPostgresRepository(pool)
+	_ = userRepo
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/health", func(w http.ResponseWriter, r *http.Request) {
