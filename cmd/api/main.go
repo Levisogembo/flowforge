@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Levisogembo/flowforge/internal/auth"
 	"github.com/Levisogembo/flowforge/internal/config"
 	"github.com/Levisogembo/flowforge/internal/platform/database"
 	"github.com/Levisogembo/flowforge/internal/user"
@@ -33,9 +34,10 @@ func main() {
 	defer pool.Close()
 	slog.Info("database connected")
 
-	//initialize pg repository
+	//initialize user repository and service
 	userRepo := user.NewPostgresRepository(pool)
-	_ = userRepo
+	authService := auth.NewService(userRepo)
+	_ = authService
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/health", func(w http.ResponseWriter, r *http.Request) {

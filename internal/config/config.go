@@ -24,6 +24,12 @@ type Config struct {
 		MaxConns    int32
 		MaxIdleTime time.Duration
 	}
+
+	JWT struct {
+		Secret          string
+		AccessTokenTTL  time.Duration
+		RefreshTokenTTL time.Duration
+	}
 }
 
 func Load() (*Config, error) {
@@ -68,6 +74,19 @@ func Load() (*Config, error) {
 	if cfg.DB.Password == "" {
 		return nil, fmt.Errorf("DB_PASSWORD is required")
 	}
+
+	cfg.JWT.Secret = getEnv("JWT_SECRET", "")
+	accessTTL, err := time.ParseDuration(getEnv("JWT_ACCESS_TOKEN_TTL", "15m"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid JWT_ACCESS_TOKEN_TTL")
+	}
+	cfg.JWT.AccessTokenTTL = accessTTL
+
+	refreshTTL, err := time.ParseDuration(getEnv("JWT_REFRESH_TOKEN_TTL", "168h"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid JWT_REFRESH_TOKEN_TTL")
+	}
+	cfg.JWT.RefreshTokenTTL = refreshTTL
 
 	return cfg, nil
 }
